@@ -40,3 +40,8 @@ qmrpy fit mtr \
 ```bash
 qmrpy validate --suite core --out-dir output/reports/parity_summary
 ```
+
+The core configuration and fixed DECAES reference inputs are included with
+the installation. The qMRLab suite only summarizes existing reports in
+`output/reports/qmrlab_parity*` below the current directory; it does not run
+MATLAB or include archived reports.

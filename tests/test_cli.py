@@ -66,3 +66,18 @@ def test_cli_validate_core_smoke(tmp_path: Path):
 
     assert rc == 0
     assert (tmp_path / "validation" / "core_validation.csv").exists()
+
+
+def test_cli_demo_t2_does_not_overwrite(tmp_path: Path):
+    import pytest
+
+    pytest.importorskip("nibabel")
+
+    from qmrpy.cli import main
+
+    truth_path = tmp_path / "t2_truth_ms.nii.gz"
+    truth_path.write_bytes(b"existing output")
+    with pytest.raises(SystemExit, match="already exists"):
+        main(["demo-t2", "--out-dir", str(tmp_path)])
+    assert truth_path.read_bytes() == b"existing output"
+    assert not (tmp_path / "echoes.nii.gz").exists()

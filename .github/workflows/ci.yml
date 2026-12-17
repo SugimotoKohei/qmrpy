@@ -56,8 +56,26 @@ jobs:
       - name: Run core validation suite
         run: uv run --locked scripts/summarize_parity.py --suite core
 
+  installed-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - name: Build and install wheel
+        run: |
+          uv build
+          uv run --locked --only-group dev twine check --strict dist/*
+          uv venv --python 3.11 "$RUNNER_TEMP/qmrpy-wheel"
+          wheel=(dist/qmrpy-*.whl)
+          uv pip install --python "$RUNNER_TEMP/qmrpy-wheel/bin/python" "${wheel[0]}[io]"
+      - name: Exercise installed CLI from outside the checkout
+        run: "$RUNNER_TEMP/qmrpy-wheel/bin/python scripts/smoke_installed_wheel.py"
+
   auto-tag:
-    needs: test
+    needs: [test, installed-wheel]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:

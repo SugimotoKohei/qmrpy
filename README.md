@@ -33,6 +33,10 @@ Installing this extra places the resulting combined environment under the AGPL-3
 terms, including its network-use provisions. Everything else in `qmrpy` works without
 it. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Start here: T2 mapping from PyPI
+
+With Python 3.11 or newer, try the [synthetic T2 walkthrough](https://sugimotokohei.github.io/qmrpy/getting-started/quickstart/#t2-mapping-from-pypi). It generates a small NIfTI with known T2 values, fits it, and checks the result without cloning the repository.
+
 ## Quickstart
 
 ```python

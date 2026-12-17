@@ -47,6 +47,10 @@ def _build_parser() -> argparse.ArgumentParser:
     fit.add_argument("--tsl-ms", default=None, help="Comma-separated spin-lock times for t1rho")
     fit.set_defaults(func=_cmd_fit)
 
+    demo = subparsers.add_parser("demo-t2", help="Create a synthetic T2 example with known values")
+    demo.add_argument("--out-dir", required=True, type=Path)
+    demo.set_defaults(func=_cmd_demo_t2)
+
     validate = subparsers.add_parser("validate", help="Run the validation suite")
     validate.add_argument("--suite", default="core", choices=["core", "decaes", "qmrlab", "all"])
     validate.add_argument("--config", type=Path, default=None)
@@ -89,15 +93,28 @@ def _cmd_fit(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_demo_t2(args: argparse.Namespace) -> int:
+    from qmrpy._demo import write_t2_example
+
+    try:
+        paths = write_t2_example(args.out_dir)
+    except (ImportError, FileExistsError) as exc:
+        raise SystemExit(f"qmrpy demo-t2: {exc}") from exc
+    for path in paths:
+        print(f"wrote: {path}")
+    print("Echo times (ms): 10,20,40,80")
+    return 0
+
+
 def _cmd_validate(args: argparse.Namespace) -> int:
-    from scripts import summarize_parity
+    from qmrpy import _validation
 
     cli_args = ["--suite", str(args.suite)]
     if args.config is not None:
         cli_args.extend(["--config", str(args.config)])
     if args.out_dir is not None:
         cli_args.extend(["--out-dir", str(args.out_dir)])
-    return int(summarize_parity.main(cli_args))
+    return int(_validation.main(cli_args))
 
 
 def _parse_float_list(value: str | None, *, name: str) -> list[float]:

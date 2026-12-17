@@ -2,6 +2,37 @@
 
 This guide covers the basic workflow for fitting qMRI models.
 
+## T2 mapping from PyPI
+
+This walkthrough requires a release newer than 2.0.0. If the installed CLI
+does not list `demo-t2` in `qmrpy --help`, use a newer wheel. No scanner data
+or source checkout is needed.
+
+```bash
+python -m pip install --upgrade "qmrpy[io]"
+qmrpy demo-t2 --out-dir t2-demo
+qmrpy fit t2-mono --input t2-demo/echoes.nii.gz --output t2-demo/t2_fit_ms.nii.gz --te-ms 10,20,40,80
+qmrpy validate --suite core --out-dir t2-demo/validation
+```
+
+The input is a 4 × 4 × 4 image with four echoes on the last axis, in matching
+TE order. Each slab along the first axis has a known T2 of 40, 60, 80, or 100 ms.
+Check both the fitted values and the image geometry:
+
+```python
+import nibabel as nib
+import numpy as np
+
+fitted = nib.load("t2-demo/t2_fit_ms.nii.gz")
+truth = nib.load("t2-demo/t2_truth_ms.nii.gz")
+np.testing.assert_allclose(fitted.get_fdata(), truth.get_fdata(), rtol=0, atol=0.001)
+np.testing.assert_array_equal(fitted.affine, truth.affine)
+print("T2 values and image geometry match.")
+```
+
+This noise-free example checks the workflow, not accuracy on measured images.
+The core validation report is in `t2-demo/validation/summary.md`.
+
 ## Basic Workflow
 
 All models follow a consistent pattern:

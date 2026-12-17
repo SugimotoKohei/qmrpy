@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- 正解付きの合成NIfTIを生成する `qmrpy demo-t2` と、PyPIから始めるT2マッピング手順を追加。
+- CIでビルド済みwheelを別環境に導入し、T2マッピングと検証CLIを確認。
+
+### Fixed
+
+- `qmrpy validate` がソースリポジトリ外のインストール環境でも実行できるように修正。
+- Core Metadata 2.5 を検証できるよう Twine を更新し、配布物の検証をCIに追加。
+
 ## [2.0.0] - 2026-08-01
 
 ### Removed
